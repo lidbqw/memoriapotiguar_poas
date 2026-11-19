@@ -4,7 +4,7 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from sqlmodel import Session
 from app.database.session import get_session
 from app.schemas.user import UserCreate, UserRead, Token
-from app.crud.user import create_user, authenticate_user, get_user_by_email
+from app.services.auth_service import authenticate_user, create_user, get_user_by_email
 from app.utils.security import create_access_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])

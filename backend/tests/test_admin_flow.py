@@ -1,4 +1,4 @@
-from app.models.user import User, Administrador, Categoria, Historia, Gastronomia
+from app.domain.entities import User, Administrador, Categoria, Historia, Gastronomia
 
 
 def test_model_entities_exist():

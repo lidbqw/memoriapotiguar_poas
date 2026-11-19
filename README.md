@@ -13,6 +13,30 @@ Escolhemos trabalhar em cima do nosso PP (Prática Profissional), pois a ideia d
 ## Frontend:
 Escolhemos o framework **React** pois não impõe estrutura de backend, permitindo que você construa uma API REST separada facilmente e ferramentas como Create React App ou Vite simplificam a configuração inicial. VueJS também funcionaria bem, mas o React tem mais exemplos de integração com APIs REST, e o NextJS embora seja excelente, adiciona complexidade desnecessária para o nosso projeto e oferece SSR e outras funcionalidades que não serão necessárias.
 
+## Arquitetura e banco de dados
+
+O backend utiliza uma arquitetura de quatro camadas:
+
+- **Apresentação:** `backend/app/api`, responsáveis pelas rotas HTTP, validação de entrada e respostas FastAPI.
+- **Aplicação:** `backend/app/services`, responsáveis pelos casos de uso e regras de negócio.
+- **Domínio:** `backend/app/domain`, responsáveis pelas entidades da aplicação.
+- **Infraestrutura:** `backend/app/database` e `backend/app/repositories`, responsáveis pela sessão SQLModel/SQLAlchemy e pelo acesso ao banco.
+
+As alterações estruturais do banco são controladas pelo Alembic. Antes de iniciar o backend pela primeira vez:
+
+```bash
+cd backend
+python -m alembic upgrade head
+python -m uvicorn main:app --reload
+```
+
+As migrations ficam em `backend/alembic/versions`. Para criar uma nova migration após alterar as entidades:
+
+```bash
+python -m alembic revision --autogenerate -m "descricao da alteração"
+python -m alembic upgrade head
+```
+
 # Cronograma do Projeto
 
 ## Etapa 1 (Março) – Planejamento e Organização Inicial ✅

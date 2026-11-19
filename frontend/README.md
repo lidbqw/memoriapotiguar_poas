@@ -44,3 +44,18 @@ O Vite gera `frontend/build`, que é o diretório procurado pelo `backend/main.p
 ## Observação sobre o main.py
 
 Como o backend atual possui rotas `FileResponse` para `/login`, `/cadastro`, `/index`, `/historico` e `/gastronomico`, recomenda-se substituir essas rotas por um fallback do `frontend/build/index.html` para o React Router funcionar também em produção.
+
+## Testes de unidade
+
+Os testes usam Vitest, Testing Library e jsdom.
+
+```bash
+npm install
+npm run test:run
+```
+
+Durante o desenvolvimento, os testes podem ser executados em modo de observação:
+
+```bash
+npm test
+```

@@ -1,5 +1,5 @@
 from sqlmodel import Session, select
-from app.models.user import Administrador, User
+from app.domain.entities import Administrador, User
 from app.schemas.user import UserCreate
 from app.utils.security import get_password_hash, verify_password
 
