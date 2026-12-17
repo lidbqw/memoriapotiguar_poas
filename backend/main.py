@@ -2,17 +2,17 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from starlette.responses import Response, FileResponse
+from starlette.responses import FileResponse
 
 from app.config import settings
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
+from app.api.content import router as content_router
 from app.api.users import router as users_router
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 IMG_DIR = BASE_DIR / "img"
 FRONTEND_BUILD_DIR = BASE_DIR / "frontend" / "build"
-FRONTEND_PAGES_DIR = BASE_DIR / "frontend"
 
 app = FastAPI(
     title=settings.app_name,
@@ -34,37 +34,26 @@ app.mount("/img", StaticFiles(directory=IMG_DIR), name="img")
 app.include_router(auth_router, prefix=settings.api_prefix)
 app.include_router(users_router, prefix=settings.api_prefix)
 app.include_router(admin_router, prefix=settings.api_prefix)
+app.include_router(content_router, prefix=settings.api_prefix)
 
 
-@app.get("/cadastro")
-def cadastro_page():
-    return FileResponse(FRONTEND_PAGES_DIR / "cadastro.html")
+@app.get("/health", tags=["health"])
+def health_check():
+    return {"status": "ok"}
 
 
-@app.get("/gastronomico")
-def gastronomico_page():
-    return FileResponse(FRONTEND_PAGES_DIR / "gastronomico.html")
-
-
-@app.get("/historico")
-def historico_page():
-    return FileResponse(FRONTEND_PAGES_DIR / "historico.html")
-
-
-@app.get("/index")
-def index_page():
-    return FileResponse(FRONTEND_PAGES_DIR / "index.html")
-
-
-@app.get("/login")
-def login_page():
-    return FileResponse(FRONTEND_PAGES_DIR / "login.html")
-
-# Serve frontend build (single-page app) if present. API routes take precedence.
 if FRONTEND_BUILD_DIR.exists():
-    app.mount("/", StaticFiles(directory=str(FRONTEND_BUILD_DIR), html=True), name="frontend")
+    assets_dir = FRONTEND_BUILD_DIR / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def frontend_spa(full_path: str):
+        requested_file = (FRONTEND_BUILD_DIR / full_path).resolve()
+        if requested_file.is_relative_to(FRONTEND_BUILD_DIR) and requested_file.is_file():
+            return FileResponse(requested_file)
+        return FileResponse(FRONTEND_BUILD_DIR / "index.html")
 else:
-    # fallback root endpoint when no build is present
     @app.get("/")
     def root():
         return {"message": settings.app_name, "status": "ok"}

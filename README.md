@@ -30,6 +30,33 @@ python -m alembic upgrade head
 python -m uvicorn main:app --reload
 ```
 
+### Executar e publicar com Docker
+
+O Docker constrói o React, instala o FastAPI, aplica as migrations ao iniciar e serve a aplicação em um único container. Para configurar uma chave JWT local:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edite `.env` e substitua `SECRET_KEY` por uma chave aleatória longa. Depois, na raiz do projeto:
+
+```bash
+docker compose up --build -d
+```
+
+A aplicação fica disponível em `http://localhost:8000` e a documentação da API em `http://localhost:8000/docs`. O banco SQLite persiste no volume `app-data`; para parar a aplicação sem apagar os dados, execute `docker compose down`.
+
+Os endpoints públicos `GET /content/historias` e `GET /content/gastronomias` alimentam as páginas de conteúdo. Quando ainda não há registros no banco, o site apresenta o conteúdo curado incluído no frontend; falhas de comunicação com a API são exibidas na página.
+
+### Testes
+
+```bash
+cd frontend
+npm run test:run
+cd ../backend
+python -m pytest
+```
+
 As migrations ficam em `backend/alembic/versions`. Para criar uma nova migration após alterar as entidades:
 
 ```bash

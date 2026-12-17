@@ -53,6 +53,14 @@ export async function getCurrentUser(token) {
   })
 }
 
+export function getContent(type) {
+  const endpoint = type === 'gastronomia' ? 'gastronomias' : 'historias'
+  return request(`/content/${endpoint}`)
+}
+
 export function imageUrl(name) {
+  if (!name) return ''
+  if (/^(https?:|data:)/i.test(name)) return name
+  if (name.startsWith('/')) return `${API_URL}${name}`
   return `${API_URL}/img/${encodeURIComponent(name)}`
 }

@@ -1,6 +1,6 @@
 import { imageUrl } from '@/services/api'
 
-function createSlug(title) {
+export function createSlug(title) {
   return title
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
